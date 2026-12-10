@@ -3,9 +3,9 @@ export type CellType = "blank" | "mine";
 export type CellStatus = "closed" | "opened" | "flagged";
 
 export interface Cell {
-    type: CellType;
-    status: CellStatus;
-    adjacentMines: number | null; // считается один раз при расстановке мин
+  type: CellType;
+  status: CellStatus;
+  adjacentMines: number;
 }
 
 
