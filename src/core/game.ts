@@ -57,7 +57,7 @@ export function openCell(state: GameState, pos: Position): void {
     if (cell.status !== "closed") return;
 
     if (state.status === "idle") {
-        placeMines(state.board, pos);
+        placeMines(state, pos);
         state.status = "playing";
     }
 
@@ -67,7 +67,7 @@ export function openCell(state: GameState, pos: Position): void {
         return;
     }
 
-    revealArea(state.board, pos);
+    revealArea(state, pos);
 
     const won = state.board.every((row) =>
         row.every((c) => c.type === "mine" || c.status === "opened"),

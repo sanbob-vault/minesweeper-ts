@@ -1,0 +1,23 @@
+[data-board] {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 32px);
+    gap: 2px;
+    margin-bottom: 12px;
+}
+
+[data-status] {
+    height: 32px;
+    display: grid;
+    place-items: center;
+    background: #bbb;
+    cursor: pointer;
+    user-select: none;
+}
+
+[data-status="opened"] {
+    background: #eee;
+}
+
+[data-cursor] {
+    outline: 3px solid #06f;
+}

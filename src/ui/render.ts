@@ -1,6 +1,8 @@
 import type { GameState, Position } from "../core/types";
 
 export function render(board: HTMLElement, state: GameState, cursor: Position): void {
+    board.style.setProperty("--cols", String(state.config.cols));
+
     board.replaceChildren();
 
     state.board.forEach((cells, row) => {
