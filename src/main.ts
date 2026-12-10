@@ -1,9 +1,14 @@
 import "./styles/style.css";
 
-import type { Position } from "./core/types";
+import type { Position, GameConfig } from "./core/types";
 
 import { createGame, openCell, toggleFlag } from "./core/game";
 import { render } from "./ui/render";
+
+
+const ROWS = 12;
+const COLS = 12;
+const MINES = 20;
 
 
 function init(): void {
@@ -11,7 +16,9 @@ function init(): void {
     const statusText = document.querySelector<HTMLElement>("[data-message]")!;
     const restart = document.querySelector<HTMLButtonElement>("[data-restart]")!;
 
-    let state = createGame();
+    const config: GameConfig = { rows: ROWS, cols: COLS, mines: MINES };
+
+    let state = createGame(config);
     let cursor: Position = { row: 0, col: 0 };
 
     const messages = { idle: "Сделайте ход", playing: "Игра идет", won: "Победа!", lost: "Поражение" };
@@ -43,13 +50,13 @@ function init(): void {
                 cursor.row = Math.max(cursor.row - 1, 0);
                 break;
             case "ArrowDown":
-                cursor.row = Math.min(cursor.row + 1, 11);
+                cursor.row = Math.min(cursor.row + 1, config.rows - 1);
                 break;
             case "ArrowLeft":
                 cursor.col = Math.max(cursor.col - 1, 0);
                 break;
             case "ArrowRight":
-                cursor.col = Math.min(cursor.col + 1, 11);
+                cursor.col = Math.min(cursor.col + 1, config.cols - 1);
                 break;
             case " ":
             case "Enter":
@@ -64,7 +71,7 @@ function init(): void {
     });
 
     restart.addEventListener("click", () => {
-        state = createGame();
+        state = createGame(config);
         restart.blur();
         update();
     });
