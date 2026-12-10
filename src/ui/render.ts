@@ -1,6 +1,31 @@
-import type { GameState, Position } from "../core/types";
+import type { GameState, Position, GameStatus } from "../core/types";
 
-export function render(board: HTMLElement, state: GameState, cursor: Position): void {
+
+const messages: Record<GameStatus, string> = {
+    idle: "Сделайте ход",
+    playing: "Игра идет",
+    won: "Победа!",
+    lost: "Поражение",
+};
+
+export interface View {
+    board: HTMLElement;
+    message: HTMLElement;
+}
+
+export function render(view: View, state: GameState, cursor: Position): void {
+    renderBoard(view.board, state, cursor);
+    view.message.textContent = `${messages[state.status]}. Мин: ${state.config.mines}`;
+}
+
+export function getPosition(target: EventTarget | null): Position | null {
+    if (!(target instanceof Element)) return null;
+    const el = target.closest<HTMLElement>("[data-row]");
+    if (!el) return null;
+    return { row: Number(el.dataset.row), col: Number(el.dataset.col) };
+}
+
+function renderBoard(board: HTMLElement, state: GameState, cursor: Position): void {
     board.style.setProperty("--cols", String(state.config.cols));
 
     board.replaceChildren();

@@ -3,7 +3,7 @@ import "./styles/style.css";
 import type { Position, GameConfig } from "./core/types";
 
 import { createGame, openCell, toggleFlag } from "./core/game";
-import { render } from "./ui/render";
+import { render, getPosition, type View } from "./ui/render";
 
 
 const ROWS = 12;
@@ -21,17 +21,16 @@ function init(): void {
     let state = createGame(config);
     let cursor: Position = { row: 0, col: 0 };
 
-    const messages = { idle: "Сделайте ход", playing: "Игра идет", won: "Победа!", lost: "Поражение" };
+    const view: View = { board, message: statusText };
 
     function update(): void {
-        render(board, state, cursor);
-        statusText.textContent = `${messages[state.status]}. Мин: 20`;
+        render(view, state, cursor);
     }
 
     function handleMouse(event: MouseEvent, action: typeof openCell): void {
-        const el = (event.target as HTMLElement).closest<HTMLElement>("[data-row]");;
-        if (!el) return;
-        cursor = { row: Number(el.dataset.row), col: Number(el.dataset.col) };
+        const pos = getPosition(event.target);
+        if (!pos) return;
+        cursor = pos;
         action(state, cursor);
         update();
     }
