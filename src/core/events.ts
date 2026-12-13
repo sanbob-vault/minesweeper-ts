@@ -10,9 +10,9 @@ export interface MineEvents {
 
 export function emit<K extends keyof MineEvents>(
     type: K,
-    detail?: MineEvents[K]
+    ...args: MineEvents[K] extends undefined ? [] : [detail: MineEvents[K]]
 ): void {
-    document.dispatchEvent(new CustomEvent(type, { detail }));
+    document.dispatchEvent(new CustomEvent(type, { detail: args[0] }));
 }
 
 export function on<K extends keyof MineEvents>(
