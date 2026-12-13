@@ -4,6 +4,7 @@ import type { Position, GameConfig } from "./core/types";
 
 import { createGame, openCell, toggleFlag } from "./core/game";
 import { render, getPosition, type View } from "./ui/render";
+import { on } from "./core/events";
 
 
 const ROWS = 12;
@@ -73,6 +74,24 @@ function init(): void {
         state = createGame(config);
         restart.blur();
         update();
+    });
+
+    // Шаги и время игры
+    let startTime: number = 0;
+    let steps: number = 0;
+
+    on("mine.start", () => {
+        startTime = Date.now();
+        steps = 0;
+    });
+
+    on("mine.step", (_position) => {
+        steps++;
+    });
+
+    on("mine.end", (detail) => {
+        const seconds = Math.round((Date.now() - startTime) / 1000);
+        console.log(`Игра окончена: ${detail} за ${seconds} с`)
     });
 
     update();

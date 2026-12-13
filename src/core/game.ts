@@ -2,7 +2,7 @@
 import type { GameState, Cell, Position, GameConfig } from './types';
 
 import { shuffle } from './utils';
-
+import { emit } from "./events";
 
 
 export function createGame(config: GameConfig): GameState {
@@ -59,20 +59,25 @@ export function openCell(state: GameState, pos: Position): void {
     if (state.status === "idle") {
         placeMines(state, pos);
         state.status = "playing";
+        emit("mine.start");
     }
 
     if (cell.type === "mine") {
         cell.status = "opened";
         state.status = "lost";
-        return;
+    } else {
+        revealArea(state, pos);
+        const won = state.board.every((row) =>
+            row.every((c) => c.type === "mine" || c.status === "opened"),
+        );
+        if (won) state.status = "won";
     }
 
-    revealArea(state, pos);
+    emit("mine.step", pos);
 
-    const won = state.board.every((row) =>
-        row.every((c) => c.type === "mine" || c.status === "opened"),
-    );
-    if (won) state.status = "won";
+    if (state.status === "won" || state.status === "lost") {
+        emit("mine.end", state.status);
+    }
 }
 
 export function toggleFlag(state: GameState, pos: Position): void {

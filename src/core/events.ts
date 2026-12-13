@@ -4,15 +4,17 @@ import type { Position } from "./types";
 export interface MineEvents {
     "mine.start": undefined;
     "mine.step": Position;
-    "mine.end": { result: "won" | "lost" };
+    "mine.end": "won" | "lost";
 }
+
+const bus = new EventTarget();
 
 
 export function emit<K extends keyof MineEvents>(
     type: K,
     ...args: MineEvents[K] extends undefined ? [] : [detail: MineEvents[K]]
 ): void {
-    document.dispatchEvent(new CustomEvent(type, { detail: args[0] }));
+    bus.dispatchEvent(new CustomEvent(type, { detail: args[0] }));
 }
 
 export function on<K extends keyof MineEvents>(
@@ -21,8 +23,8 @@ export function on<K extends keyof MineEvents>(
 ): () => void {
 
     const listener = (e: Event) => handler((e as CustomEvent<MineEvents[K]>).detail)
-    document.addEventListener(type, listener);
+    bus.addEventListener(type, listener);
 
     // функция для отписки
-    return () => document.removeEventListener(type, listener);
+    return () => bus.removeEventListener(type, listener);
 }
