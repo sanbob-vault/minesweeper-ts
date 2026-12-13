@@ -11,13 +11,18 @@ export interface MineEvents {
 export function emit<K extends keyof MineEvents>(
     type: K,
     detail?: MineEvents[K]
-) {
+): void {
     document.dispatchEvent(new CustomEvent(type, { detail }));
 }
 
 export function on<K extends keyof MineEvents>(
     type: K,
     handler: (detail: MineEvents[K]) => void
-) {
-    document.addEventListener(type, (e) => handler((e as CustomEvent<MineEvents[K]>).detail));
+): () => void {
+
+    const listener = (e: Event) => handler((e as CustomEvent<MineEvents[K]>).detail)
+    document.addEventListener(type, listener);
+
+    // функция для отписки
+    return () => document.removeEventListener(type, listener);
 }
